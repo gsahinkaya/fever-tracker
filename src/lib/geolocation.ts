@@ -1,6 +1,50 @@
-// Shared by useDutyPharmacies and useNearbyActivities, which both need a
-// one-off "where is this device" reading.
-export function getCurrentPosition(): Promise<GeolocationPosition> {
+import { Capacitor } from '@capacitor/core'
+import { Geolocation } from '@capacitor/geolocation'
+
+export interface Coordinates {
+  latitude: number
+  longitude: number
+}
+
+export interface SimplePosition {
+  coords: Coordinates
+}
+
+export function isLocationPermissionError(err: unknown): boolean {
+  if (typeof GeolocationPositionError !== 'undefined' && err instanceof GeolocationPositionError) {
+    return err.code === err.PERMISSION_DENIED
+  }
+  return err instanceof Error && err.message === 'permission-denied'
+}
+
+// Shared by useDutyPharmacies, useNearbyActivities, useNearbyHospitals, and
+// useEmergencyAlert — uses Capacitor Geolocation on native shells and browser
+// geolocation on Web/PWA.
+export async function getCurrentPosition(): Promise<SimplePosition> {
+  if (Capacitor.isNativePlatform()) {
+    const perm = await Geolocation.checkPermissions()
+    if (perm.location === 'denied' && perm.coarseLocation === 'denied') {
+      throw new Error('permission-denied')
+    }
+    if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') {
+      const requested = await Geolocation.requestPermissions()
+      if (requested.location !== 'granted' && requested.coarseLocation !== 'granted') {
+        throw new Error('permission-denied')
+      }
+    }
+    const pos = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: false,
+      timeout: 10_000,
+      maximumAge: 5 * 60_000,
+    })
+    return {
+      coords: {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+      },
+    }
+  }
+
   return new Promise((resolve, reject) => {
     if (!('geolocation' in navigator)) {
       reject(new Error('unsupported'))

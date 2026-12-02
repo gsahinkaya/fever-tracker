@@ -218,6 +218,24 @@ async function sendPush(
         // other queued background pushes — see notify-family.ts's sendPush
         // for the full "batched delivery" symptom this is meant to avoid.
         webpush: { headers: { TTL: '3600', Urgency: 'high' } },
+        android: {
+          priority: 'high',
+          ttl: '3600s',
+          notification: {
+            title,
+            ...(body ? { body } : {}),
+            sound: 'default',
+          },
+        },
+        apns: {
+          headers: { 'apns-priority': '10' },
+          payload: {
+            aps: {
+              alert: body ? { title, body } : { title },
+              sound: 'default',
+            },
+          },
+        },
         data: {
           title,
           body,

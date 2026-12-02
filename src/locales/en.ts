@@ -64,12 +64,20 @@ export default {
         body: 'Log height, weight and head circumference; compare against World Health Organization (WHO) growth curves to see where your child stands for their age and sex (percentile).',
       },
       {
+        title: 'Developmental Milestones',
+        body: 'Explore age-based motor, language, social and cognitive milestones. This is a general guide — every child develops at their own pace.',
+      },
+      {
         title: 'Show to Doctor',
-        body: 'Download a one-tap PDF summary of fever, medication, feeding, growth and vaccination info to share with the doctor.',
+        body: 'Show or share a one-tap PDF summary of recent fever, medication, feeding, symptom and diaper records, plus growth and vaccination status.',
+      },
+      {
+        title: 'Health Notes',
+        body: 'Keep dated records of hospital visits, test results, examinations and treatments; follow them as a family and see them in the doctor summary.',
       },
       {
         title: 'Ask Alfred',
-        body: "You can ask Alfred anything you're wondering about fever, medication or feeding.",
+        body: "Ask Alfred about fever, medication or feeding. Alfred isn't a substitute for a doctor — consult a clinician for serious concerns.",
       },
       {
         title: 'On-Duty Pharmacy',
@@ -89,7 +97,7 @@ export default {
       },
       {
         title: 'Notifications',
-        body: "When your partner or another family member logs something, you'll see it in the bell icon at the top right — no one is left out of the loop. Tap the bell to see past notifications too, delete ones you don't need, or tap one to jump straight to that screen.",
+        body: 'Keep up with medication and feeding reminders, upcoming vaccines and calendar events. Get notified when a family member adds a record, then tap the bell to view history or open the related screen.',
       },
       {
         title: 'Invite a Family Member',
@@ -97,7 +105,7 @@ export default {
       },
       {
         title: 'Add to Home Screen',
-        body: 'Alfred isn\'t on the App Store/Play Store yet — it\'s a web app that runs in your browser. For notifications to actually work — this is required on iPhone — add Alfred to your home screen: on iPhone, tap the share icon in Safari and choose "Add to Home Screen"; on Android, choose "Add to Home screen" from the browser menu. Otherwise reminders like medication/course alerts will never reach your phone.',
+        body: 'If you use Alfred in a browser, add it to your home screen to open it like an app and receive notifications: on iPhone, tap Share in Safari; on Android, choose "Add to Home screen" from the browser menu. Skip this step if you already use the Alfred mobile app.',
       },
       {
         title: 'Emergency',
@@ -122,7 +130,7 @@ export default {
       registerLink: 'Sign up',
       error: 'Incorrect email or password.',
       intro:
-        "Alfred, the assistant for life with kids: track fever, medication, feeding, growth, sleep and diapers together as a family. It follows the vaccination schedule, shows on-duty pharmacies and nearby activities, and you can ask Alfred anything you're wondering about. All records stay on your device and work offline; family members get notified when something's added, and you can generate a doctor summary report in one tap.",
+        'Alfred helps your family track fever, symptoms, medication and courses, feeding, sleep, diapers, health notes and growth. Follow vaccinations and developmental milestones, use reminders and the calendar, and find nearby hospitals and on-duty pharmacies. Access records offline and sync when connected; ask Alfred questions and prepare a doctor summary.',
     },
     register: {
       heading: 'Create Account',

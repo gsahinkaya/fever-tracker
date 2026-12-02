@@ -29,7 +29,31 @@ interface DutyPharmacy {
   loc: string
 }
 
+const ALLOWED_CORS_ORIGINS = new Set([
+  'capacitor://localhost',
+  'ionic://localhost',
+  'http://localhost',
+  'https://localhost',
+  'https://fever-tracker-nu.vercel.app',
+])
+
+function applyCors(req: VercelRequest, res: VercelResponse): boolean {
+  const origin = req.headers.origin
+  if (origin && ALLOWED_CORS_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  if (req.method === 'OPTIONS') {
+    res.status(204).end()
+    return true
+  }
+  return false
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (applyCors(req, res)) return
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method not allowed' })
     return

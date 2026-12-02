@@ -66,12 +66,20 @@ export default {
         body: 'Boy, kilo ve baş çevresi ölçümlerini kaydet; Dünya Sağlık Örgütü (DSÖ) büyüme eğrileriyle karşılaştırarak çocuğunun kendi yaş ve cinsiyetindeki yerini (persentilini) gör.',
       },
       {
+        title: 'Gelişim Kilometre Taşları',
+        body: 'Çocuğunun yaşına göre motor, dil, sosyal ve bilişsel gelişim basamaklarına göz at. Bu genel bir rehberdir; her çocuk kendi hızında gelişir.',
+      },
+      {
         title: 'Doktora Göster',
-        body: 'Ateş, ilaç, beslenme, büyüme ve aşı bilgilerini içeren bir özeti tek dokunuşla PDF olarak indirip doktorla paylaşabilirsin.',
+        body: 'Son günlerdeki ateş, ilaç, beslenme, semptom ve bez kayıtlarını; büyüme ve aşı durumunu tek dokunuşla PDF özeti olarak doktora gösterebilir veya paylaşabilirsin.',
+      },
+      {
+        title: 'Sağlık Notları',
+        body: 'Hastane ziyaretlerini, tahlil sonuçlarını, muayene ve tedavi bilgilerini tarihleriyle kaydet; ailece takip et ve doktor özetinde görüntüle.',
       },
       {
         title: "Alfred'e Sor",
-        body: "Ateş, ilaç ya da beslenmeyle ilgili merak ettiğin bir şeyi Alfred'e sorabilirsin.",
+        body: "Ateş, ilaç ve beslenme hakkında Alfred'e soru sorabilirsin. Alfred doktorun yerini tutmaz; ciddi durumlarda mutlaka bir hekime danış.",
       },
       {
         title: 'Nöbetçi Eczane',
@@ -91,7 +99,7 @@ export default {
       },
       {
         title: 'Bildirimler',
-        body: 'Eşin ya da aileden biri bir kayıt eklediğinde sağ üstteki zil ikonunda bunu görürsün, kimse birbirinden habersiz kalmaz. Zile dokunduğunda geçmiş bildirimleri de görebilir, istemediğini tek tek silebilir ya da bir bildirime dokunup ilgili ekrana gidebilirsin.',
+        body: 'İlaç ve beslenme hatırlatmalarını, yaklaşan aşı ve takvim etkinliklerini takip et. Aileden biri kayıt eklediğinde bildirim al; zile dokunarak geçmişi gör veya ilgili ekrana git.',
       },
       {
         title: 'Aile Üyesi Davet Et',
@@ -99,7 +107,7 @@ export default {
       },
       {
         title: 'Ana Ekrana Ekle',
-        body: "Alfred henüz App Store/Play Store'da değil, tarayıcı üzerinden çalışan bir uygulama. Bildirimlerin düzgün çalışması için — özellikle iPhone'da bu şart — Alfred'i ana ekranına eklemelisin: iPhone'da Safari'de paylaş ikonuna dokun ve \"Ana Ekrana Ekle\"yi seç; Android'de tarayıcı menüsünden \"Ana ekrana ekle\"yi seç. Aksi halde ilaç/kür hatırlatmaları gibi bildirimler telefonuna hiç ulaşmaz.",
+        body: "Alfred'i tarayıcıdan kullanıyorsan daha uygulama gibi açmak ve bildirimleri almak için ana ekrana ekleyebilirsin: iPhone'da Safari'de paylaş ikonuna, Android'de tarayıcı menüsündeki \"Ana ekrana ekle\" seçeneğine dokun. Alfred'i zaten mobil uygulama olarak kullanıyorsan bu adım sana yönelik değil.",
       },
       {
         title: 'Acil Durum',
@@ -125,7 +133,7 @@ export default {
       registerLink: 'Kayıt ol',
       error: 'E-posta veya şifre hatalı.',
       intro:
-        "Alfred, çocuklu hayatın asistanı: ateş, ilaç, beslenme, büyüme, uyku ve bez takibini ailece paylaşmanı sağlar. Aşı takvimini takip eder, nöbetçi eczane ve yakındaki etkinlikleri gösterir, merak ettiğin her şeyi Alfred'e sorabilirsin. Tüm kayıtlar cihazında saklanır, internetsiz de çalışır; aile üyeleri bir şey ekleyince bildirim alır, doktor için tek dokunuşla özet rapor oluşturursun.",
+        "Alfred; ateş, semptom, ilaç ve kür, beslenme, uyku, bez, sağlık notu ve büyüme takibini ailece paylaşmanı sağlar. Aşıları ve gelişim basamaklarını takip et; hatırlatmaları, takvimi, yakındaki hastane ve nöbetçi eczaneleri kullan. Kayıtlarına çevrimdışıyken de eriş, bağlantı gelince eşitle; Alfred'e soru sor ve doktor için özet rapor hazırla.",
     },
     register: {
       heading: 'Hesap Oluştur',

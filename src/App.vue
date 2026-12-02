@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterView, useRoute, useRouter } from 'vue-router'
+import { Capacitor } from '@capacitor/core'
+import { App as CapApp } from '@capacitor/app'
+import { SplashScreen } from '@capacitor/splash-screen'
+import { StatusBar, Style } from '@capacitor/status-bar'
 import { useAuthStore } from '@/stores/auth'
 import { useChildrenStore } from '@/stores/children'
 import { useFamilyMembersStore } from '@/stores/familyMembers'
@@ -363,6 +367,29 @@ watch(
     }
   },
 )
+
+onMounted(async () => {
+  if (!Capacitor.isNativePlatform()) return
+  try {
+    await StatusBar.setOverlaysWebView({ overlay: false })
+    await StatusBar.setStyle({ style: Style.Dark })
+    if (Capacitor.getPlatform() === 'android') {
+      await StatusBar.setBackgroundColor({ color: '#5F07EF' })
+    }
+  } catch {}
+  try {
+    await SplashScreen.hide()
+  } catch {}
+  void CapApp.addListener('backButton', ({ canGoBack }) => {
+    if (route.path === '/' || isAuthPage.value) {
+      void CapApp.exitApp()
+    } else if (canGoBack) {
+      router.back()
+    } else {
+      void router.push('/')
+    }
+  })
+})
 </script>
 
 <template>

@@ -1,7 +1,8 @@
 import { ref } from 'vue'
-import { getCurrentPosition, haversineKm } from '@/lib/geolocation'
+import { getCurrentPosition, haversineKm, isLocationPermissionError } from '@/lib/geolocation'
 import { type OverpassElement, formatOverpassAddress, overpassPosition } from '@/lib/overpass'
 import { auth } from '@/firebase'
+import { apiUrl } from '@/lib/api'
 
 export interface NearbyHospital {
   id: string
@@ -32,17 +33,14 @@ export function useNearbyHospitals() {
       lat = position.coords.latitude
       lon = position.coords.longitude
     } catch (err) {
-      error.value =
-        err instanceof GeolocationPositionError && err.code === err.PERMISSION_DENIED
-          ? 'permission'
-          : 'location'
+      error.value = isLocationPermissionError(err) ? 'permission' : 'location'
       loading.value = false
       return
     }
 
     try {
       const idToken = await auth.currentUser?.getIdToken()
-      const res = await fetch(`/api/nearby-hospitals?lat=${lat}&lon=${lon}`, {
+      const res = await fetch(apiUrl(`/api/nearby-hospitals?lat=${lat}&lon=${lon}`), {
         headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
       })
       if (!res.ok) throw new Error('fetch-failed')

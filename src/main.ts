@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import { Capacitor } from '@capacitor/core'
 
 import './assets/theme.css'
 import App from './App.vue'
@@ -15,7 +16,7 @@ import { i18n } from './i18n'
 // the new SW's cache, which has no record of the old build's content-hashed
 // filenames, and 404s. Reloading the instant a new SW takes control — not
 // waiting for that failure — is what actually fixes it for an open tab.
-if ('serviceWorker' in navigator) {
+if (!Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
   // Only reload when a controller is *replaced* — a first-ever visit also
   // fires controllerchange once its SW activates and claims the (until
   // then uncontrolled) page, which would otherwise reload every new

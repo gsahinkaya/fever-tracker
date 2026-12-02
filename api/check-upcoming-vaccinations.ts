@@ -129,6 +129,24 @@ async function sendPush(
         // Urgency:high — see notify-family.ts's sendPush for why this
         // matters alongside TTL for time-sensitive delivery.
         webpush: { headers: { TTL: '43200', Urgency: 'high' } },
+        android: {
+          priority: 'high',
+          ttl: '43200s',
+          notification: {
+            title,
+            ...(body ? { body } : {}),
+            sound: 'default',
+          },
+        },
+        apns: {
+          headers: { 'apns-priority': '10' },
+          payload: {
+            aps: {
+              alert: body ? { title, body } : { title },
+              sound: 'default',
+            },
+          },
+        },
         data: { title, body, tag: 'vaccine-reminder', link: '/vaccinations' },
       },
     }),

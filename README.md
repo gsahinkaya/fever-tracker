@@ -134,3 +134,26 @@ in a way that only showed up at deploy time (see git history if you hit
 Hosted on Vercel, deployed on push to `main`. `vercel.json` rewrites all
 non-asset, non-`/api` routes to `index.html` for the SPA, and excludes
 `api/` and `assets/` from that catch-all.
+
+## Mobile builds
+
+The project includes Capacitor Android and iOS shells. The native builds use
+the hosted Vercel API for server endpoints and Firebase for push
+notifications.
+
+```bash
+npm install
+npm run cap:sync
+npm run cap:android
+npm run cap:ios
+```
+
+Native push setup requires each platform's Firebase configuration file:
+
+- Android: place `google-services.json` in `android/app/`
+- iOS: place `GoogleService-Info.plist` in `ios/App/App/`
+
+These files contain project-specific configuration and must not be committed.
+The reverse-domain app id is `com.alfred.app` in `capacitor.config.ts` and must
+match the application registrations in Firebase Console, Google Play Console,
+and Apple App Store Connect.

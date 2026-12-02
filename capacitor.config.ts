@@ -9,6 +9,31 @@ const config: CapacitorConfig = {
   appName: 'Alfred',
   webDir: 'dist',
   backgroundColor: '#5F07EF',
+  plugins: {
+    SplashScreen: {
+      launchAutoHide: false,
+      backgroundColor: '#5F07EF',
+    },
+    StatusBar: {
+      overlaysWebView: false,
+      style: 'DARK',
+      backgroundColor: '#5F07EF',
+    },
+    FirebaseMessaging: {
+      presentationOptions: ['alert', 'badge', 'sound'],
+    },
+  },
+  experimental: {
+    ios: {
+      spm: {
+        packageOptions: {
+          '@capacitor-firebase/messaging': {
+            symlink: true,
+          },
+        },
+      },
+    },
+  },
 }
 
 export default config

@@ -40,3 +40,7 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Firebase native app configuration
+google-services.json
+GoogleService-Info.plist

@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { auth } from '@/firebase'
-import { getCurrentPosition } from '@/lib/geolocation'
+import { apiUrl } from '@/lib/api'
+import { getCurrentPosition, isLocationPermissionError } from '@/lib/geolocation'
 
 export interface DutyPharmacy {
   name: string
@@ -44,12 +45,11 @@ export function useDutyPharmacies() {
       const position = await getCurrentPosition()
       ;({ il, ilce } = await resolveIlIlce(position.coords.latitude, position.coords.longitude))
     } catch (err) {
-      error.value =
-        err instanceof GeolocationPositionError && err.code === err.PERMISSION_DENIED
-          ? 'permission'
-          : err instanceof Error && err.message.startsWith('geocode')
-            ? 'geocode'
-            : 'location'
+      error.value = isLocationPermissionError(err)
+        ? 'permission'
+        : err instanceof Error && err.message.startsWith('geocode')
+          ? 'geocode'
+          : 'location'
       loading.value = false
       return
     }
@@ -58,7 +58,7 @@ export function useDutyPharmacies() {
     try {
       const idToken = await auth.currentUser?.getIdToken()
       const res = await fetch(
-        `/api/duty-pharmacy?il=${encodeURIComponent(il)}&ilce=${encodeURIComponent(ilce)}`,
+        apiUrl(`/api/duty-pharmacy?il=${encodeURIComponent(il)}&ilce=${encodeURIComponent(ilce)}`),
         { headers: idToken ? { Authorization: `Bearer ${idToken}` } : {} },
       )
       if (!res.ok) throw new Error('fetch-failed')

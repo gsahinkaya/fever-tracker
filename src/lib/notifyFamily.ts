@@ -1,4 +1,5 @@
 import { auth } from '@/firebase'
+import { apiUrl } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 
 // Fired right after a successful write, to push the same activity message to
@@ -58,7 +59,7 @@ export async function notifyFamily(
   // landed just gets silently replaced by an identical second one.
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch('/api/notify-family', {
+      const res = await fetch(apiUrl('/api/notify-family'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
         body: payload,

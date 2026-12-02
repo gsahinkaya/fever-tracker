@@ -2,6 +2,7 @@
 import { ref, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { auth } from '@/firebase'
+import { apiUrl } from '@/lib/api'
 
 interface Exchange {
   question: string
@@ -36,7 +37,7 @@ async function ask() {
 
   try {
     const idToken = await auth.currentUser?.getIdToken()
-    const response = await fetch('/api/ask-alfred', {
+    const response = await fetch(apiUrl('/api/ask-alfred'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
       body: JSON.stringify({ question: q, language: locale.value }),

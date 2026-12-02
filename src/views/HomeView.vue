@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { Capacitor } from '@capacitor/core'
 import { useChildrenStore } from '@/stores/children'
 import { useAuthStore } from '@/stores/auth'
 import { useDoseReminders } from '@/composables/useDoseReminders'
@@ -12,6 +14,7 @@ import AddMedicalNoteDialog from '@/components/AddMedicalNoteDialog.vue'
 import OnboardingWizard from '@/components/OnboardingWizard.vue'
 
 const { t } = useI18n()
+const router = useRouter()
 const childrenStore = useChildrenStore()
 const authStore = useAuthStore()
 const { requestPermission } = useDoseReminders()
@@ -31,12 +34,16 @@ const showOnboarding = computed({
 // banner — the browser's own native prompt is enough, and after this
 // the choice is remembered so it never asks again.
 onMounted(async () => {
+  if (Capacitor.isNativePlatform()) {
+    await registerDeviceForPush((path) => void router.push(path))
+    return
+  }
   if (!('Notification' in window)) return
   if (Notification.permission === 'default') {
     await requestPermission()
   }
   if (Notification.permission === 'granted') {
-    registerDeviceForPush()
+    await registerDeviceForPush()
   }
 })
 

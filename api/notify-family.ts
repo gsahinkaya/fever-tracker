@@ -149,6 +149,24 @@ async function sendPush(
         webpush: {
           headers: { TTL: tag === 'emergency-alert' ? '900' : '3600', Urgency: 'high' },
         },
+        android: {
+          priority: 'high',
+          ttl: tag === 'emergency-alert' ? '900s' : '3600s',
+          notification: {
+            title,
+            ...(body ? { body } : {}),
+            sound: 'default',
+          },
+        },
+        apns: {
+          headers: { 'apns-priority': '10' },
+          payload: {
+            aps: {
+              alert: body ? { title, body } : { title },
+              sound: 'default',
+            },
+          },
+        },
         data: { title, body, tag, link },
       },
     }),
@@ -166,7 +184,31 @@ const SCOPES = [
 // entry, to push the same "someone in your family just did X" notification
 // to every OTHER member's registered devices — including while their app is
 // closed, which the existing foreground-only Notification path can't reach.
+const ALLOWED_CORS_ORIGINS = new Set([
+  'capacitor://localhost',
+  'ionic://localhost',
+  'http://localhost',
+  'https://localhost',
+  'https://fever-tracker-nu.vercel.app',
+])
+
+function applyCors(req: VercelRequest, res: VercelResponse): boolean {
+  const origin = req.headers.origin
+  if (origin && ALLOWED_CORS_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin)
+    res.setHeader('Vary', 'Origin')
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+  if (req.method === 'OPTIONS') {
+    res.status(204).end()
+    return true
+  }
+  return false
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (applyCors(req, res)) return
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' })
     return

@@ -1,7 +1,8 @@
 import { ref } from 'vue'
-import { getCurrentPosition, haversineKm } from '@/lib/geolocation'
+import { getCurrentPosition, haversineKm, isLocationPermissionError } from '@/lib/geolocation'
 import { type OverpassElement, formatOverpassAddress, overpassPosition } from '@/lib/overpass'
 import { auth } from '@/firebase'
+import { apiUrl } from '@/lib/api'
 import { t } from '@/i18n'
 
 export interface NearbyActivity {
@@ -68,10 +69,7 @@ export function useNearbyActivities() {
       lat = position.coords.latitude
       lon = position.coords.longitude
     } catch (err) {
-      error.value =
-        err instanceof GeolocationPositionError && err.code === err.PERMISSION_DENIED
-          ? 'permission'
-          : 'location'
+      error.value = isLocationPermissionError(err) ? 'permission' : 'location'
       loading.value = false
       return
     }
@@ -79,7 +77,7 @@ export function useNearbyActivities() {
     try {
       const idToken = await auth.currentUser?.getIdToken()
       const res = await fetch(
-        `/api/nearby-activities?lat=${lat}&lon=${lon}`,
+        apiUrl(`/api/nearby-activities?lat=${lat}&lon=${lon}`),
         { headers: idToken ? { Authorization: `Bearer ${idToken}` } : {} },
       )
       if (!res.ok) throw new Error('fetch-failed')
