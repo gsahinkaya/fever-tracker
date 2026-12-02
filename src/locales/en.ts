@@ -203,6 +203,11 @@ export default {
     last48h: 'Last 48 Hours',
     viewAll: 'View All',
     addNote: 'Add Note',
+    clearAllButton: 'Clear History',
+    clearConfirmTitle: 'Clear All History',
+    clearConfirmBody:
+      'All fever readings, medication doses, feeding, symptom, sleep, diaper change, and medical note records will be permanently deleted and removed from the Show to Doctor report. Your medications list, growth records, and vaccinations will be kept.',
+    clearConfirmAction: 'Delete All',
     noFilteredRecords: 'No records matching this filter.',
     filter: {
       all: 'All',

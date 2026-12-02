@@ -206,6 +206,11 @@ export default {
     last48h: 'Son 48 Saat',
     viewAll: 'Tümünü Gör',
     addNote: 'Not Ekle',
+    clearAllButton: 'Geçmişi Temizle',
+    clearConfirmTitle: 'Tüm Geçmişi Temizle',
+    clearConfirmBody:
+      'Tüm ateş ölçümleri, ilaç dozları, beslenme, semptom, uyku, bez değişimi ve sağlık notu kayıtları kalıcı olarak silinecek ve Doktora Göster raporundan da kaldırılacaktır. İlaç listeniz, büyüme ölçümleriniz ve aşılarınız korunur.',
+    clearConfirmAction: 'Tümünü Sil',
     noFilteredRecords: 'Bu filtreye uygun kayıt bulunamadı.',
     filter: {
       all: 'Tümü',

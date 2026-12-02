@@ -135,10 +135,16 @@ export function useWatermarkedFeed<T extends CreatedByFields & { id: string }>(o
   async function clearAllEntries() {
     if (!options.collection) throw new Error('clearAllEntries requires options.collection')
     const { familyId, childId } = requireContext()
-    const snapshot = await getDocs(options.collection(familyId, childId))
-    const batch = writeBatch(db)
-    snapshot.docs.forEach((d) => batch.delete(d.ref))
-    await batch.commit()
+    const col = options.collection(familyId, childId)
+    const refs = navigator.onLine
+      ? (await getDocs(col)).docs.map((d) => d.ref)
+      : items.value.map((item) => doc(col, item.id))
+    // Firestore enforces a 500-operation cap per writeBatch.
+    for (let i = 0; i < refs.length; i += 500) {
+      const batch = writeBatch(db)
+      refs.slice(i, i + 500).forEach((ref) => batch.delete(ref))
+      await batch.commit()
+    }
   }
 
   function creatorFields(): CreatedByFields & { createdByEmail?: string } {

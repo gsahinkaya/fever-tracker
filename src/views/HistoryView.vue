@@ -8,6 +8,7 @@ import { useSleepLogStore } from '@/stores/sleepLog'
 import { useDiaperLogStore } from '@/stores/diaperLog'
 import { useMedicalNotesStore } from '@/stores/medicalNotes'
 import CombinedTimelineList from '@/components/CombinedTimelineList.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
 const { t } = useI18n()
 const feverLogStore = useFeverLogStore()
@@ -150,6 +151,41 @@ const filterOptions = computed(() => [
   },
 ])
 
+const showClearConfirm = ref(false)
+
+const hasAnyRecords = computed(
+  () =>
+    feverLogStore.entries.length > 0 ||
+    feedingLogStore.entries.length > 0 ||
+    symptomLogStore.entries.length > 0 ||
+    sleepLogStore.entries.some((e) => e.endedAt != null) ||
+    diaperLogStore.entries.length > 0 ||
+    medicalNotesStore.entries.length > 0,
+)
+
+function clearAllHistory() {
+  showClearConfirm.value = false
+  selectedFilter.value = 'all'
+
+  // Preserve any active ongoing sleep timer; remove all completed sleep sessions.
+  const clearSleep = sleepLogStore.activeSleep
+    ? Promise.all(
+        sleepLogStore.entries
+          .filter((e) => e.endedAt != null)
+          .map((e) => sleepLogStore.removeEntry(e.id)),
+      )
+    : sleepLogStore.clearAllEntries()
+
+  void Promise.all([
+    feverLogStore.clearAllEntries(),
+    feedingLogStore.clearAllEntries(),
+    symptomLogStore.clearAllEntries(),
+    clearSleep,
+    diaperLogStore.clearAllEntries(),
+    medicalNotesStore.clearAllEntries(),
+  ])
+}
+
 const filteredActivity = computed(() => {
   if (selectedFilter.value === 'all') return activity.value
   return activity.value.filter((e) => {
@@ -208,9 +244,33 @@ const filteredActivity = computed(() => {
       </v-chip-group>
     </div>
 
-    <CombinedTimelineList v-if="filteredActivity.length" :entries="filteredActivity" />
+    <div v-if="hasAnyRecords" class="d-flex justify-end mb-2">
+      <v-btn
+        variant="tonal"
+        size="small"
+        color="error"
+        prepend-icon="mdi-delete-sweep-outline"
+        @click="showClearConfirm = true"
+      >
+        {{ t('history.clearAllButton') }}
+      </v-btn>
+    </div>
+
+    <CombinedTimelineList
+      v-if="filteredActivity.length || selectedFilter === 'all'"
+      :entries="filteredActivity"
+    />
     <div v-else class="text-center text-medium-emphasis py-8 px-4">
       {{ t('history.noFilteredRecords') }}
     </div>
+
+    <ConfirmDialog
+      v-model="showClearConfirm"
+      :title="t('history.clearConfirmTitle')"
+      :body="t('history.clearConfirmBody')"
+      :confirm-label="t('history.clearConfirmAction')"
+      confirm-color="error"
+      @confirm="clearAllHistory"
+    />
   </v-container>
 </template>
