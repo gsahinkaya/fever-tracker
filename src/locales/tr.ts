@@ -9,6 +9,7 @@ export default {
     cancel: 'Vazgeç',
     close: 'Kapat',
     ok: 'Tamam',
+    clear: 'Temizle',
     delete: 'Sil',
     back: 'Geri',
     settings: 'Ayarlar',

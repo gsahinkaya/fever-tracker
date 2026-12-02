@@ -426,4 +426,48 @@ describe('User Flows', () => {
     expect(document.body.textContent).not.toContain('2 sa 0 dk')
     wrapper.unmount()
   })
+
+  it('clears course start and end dates in MedicationsView using explicit clear buttons and deletes fields on save', async () => {
+    state.medications = [
+      {
+        id: 'med-course',
+        name: 'Augmentin',
+        minIntervalHours: 12,
+        courseStartAt: nowTs - 86_400_000,
+        courseEndAt: nowTs + 5 * 86_400_000,
+      },
+    ]
+
+    const wrapper = mountWithPlugins(MedicationsView, { attachTo: document.body })
+    const item = wrapper.find('.v-list-item')
+    await item.trigger('click')
+    await new Promise((r) => setTimeout(r, 10))
+
+    const clearButtons = Array.from(document.body.querySelectorAll('button')).filter((b) =>
+      b.textContent?.includes('Temizle'),
+    )
+    expect(clearButtons.length).toBeGreaterThanOrEqual(2)
+    clearButtons.forEach((btn) => btn.click())
+    await new Promise((r) => setTimeout(r, 10))
+
+    const saveBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Kaydet'),
+    )
+    expect(saveBtn).toBeTruthy()
+    saveBtn!.click()
+    await new Promise((r) => setTimeout(r, 10))
+
+    expect(mockUpdateMedication).toHaveBeenCalledWith(
+      'FAM123',
+      'child-1',
+      'med-course',
+      expect.objectContaining({
+        courseStartAt: { __deleteField: true },
+        courseStartNotified: { __deleteField: true },
+        courseEndAt: { __deleteField: true },
+        courseEndNotified: { __deleteField: true },
+      }),
+    )
+    wrapper.unmount()
+  })
 })

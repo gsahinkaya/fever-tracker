@@ -7,6 +7,7 @@ export default {
     cancel: 'Cancel',
     close: 'Close',
     ok: 'OK',
+    clear: 'Clear',
     delete: 'Delete',
     back: 'Back',
     settings: 'Settings',

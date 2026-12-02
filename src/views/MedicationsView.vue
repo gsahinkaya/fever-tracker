@@ -63,6 +63,21 @@ function parseTimestamp(val: string | null | undefined): number | null {
   return Number.isNaN(ts) ? null : ts
 }
 
+const optionalDateRefs = {
+  reminderAt,
+  openedAt,
+  expiryDate,
+  courseStartAt,
+  courseEndAt,
+}
+
+function clearOptionalDate(field: keyof typeof optionalDateRefs) {
+  optionalDateRefs[field].value = ''
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur()
+  }
+}
+
 function openAdd() {
   editingMedication.value = null
   name.value = ''
@@ -459,9 +474,18 @@ async function confirmDelete() {
             :label="t('medications.dialog.reminderLabel')"
             variant="outlined"
             density="comfortable"
-            clearable
-            @click:clear="reminderAt = ''"
-          />
+          >
+            <template v-if="reminderAt" #append>
+              <v-btn
+                variant="tonal"
+                size="small"
+                color="error"
+                @click.stop.prevent="clearOptionalDate('reminderAt')"
+              >
+                {{ t('common.clear') }}
+              </v-btn>
+            </template>
+          </v-text-field>
           <v-divider class="mb-4" />
           <p class="text-caption text-medium-emphasis mb-2">
             {{ t('medications.dialog.inventorySectionHint') }}
@@ -472,18 +496,36 @@ async function confirmDelete() {
             :label="t('medications.dialog.openedAtLabel')"
             variant="outlined"
             density="comfortable"
-            clearable
-            @click:clear="openedAt = ''"
-          />
+          >
+            <template v-if="openedAt" #append>
+              <v-btn
+                variant="tonal"
+                size="small"
+                color="error"
+                @click.stop.prevent="clearOptionalDate('openedAt')"
+              >
+                {{ t('common.clear') }}
+              </v-btn>
+            </template>
+          </v-text-field>
           <v-text-field
             v-model="expiryDate"
             type="date"
             :label="t('medications.dialog.expiryDateLabel')"
             variant="outlined"
             density="comfortable"
-            clearable
-            @click:clear="expiryDate = ''"
-          />
+          >
+            <template v-if="expiryDate" #append>
+              <v-btn
+                variant="tonal"
+                size="small"
+                color="error"
+                @click.stop.prevent="clearOptionalDate('expiryDate')"
+              >
+                {{ t('common.clear') }}
+              </v-btn>
+            </template>
+          </v-text-field>
           <v-text-field
             v-model.number="shelfLifeDaysAfterOpening"
             type="number"
@@ -504,18 +546,36 @@ async function confirmDelete() {
             :label="t('medications.dialog.courseStartLabel')"
             variant="outlined"
             density="comfortable"
-            clearable
-            @click:clear="courseStartAt = ''"
-          />
+          >
+            <template v-if="courseStartAt" #append>
+              <v-btn
+                variant="tonal"
+                size="small"
+                color="error"
+                @click.stop.prevent="clearOptionalDate('courseStartAt')"
+              >
+                {{ t('common.clear') }}
+              </v-btn>
+            </template>
+          </v-text-field>
           <v-text-field
             v-model="courseEndAt"
             type="datetime-local"
             :label="t('medications.dialog.courseEndLabel')"
             variant="outlined"
             density="comfortable"
-            clearable
-            @click:clear="courseEndAt = ''"
-          />
+          >
+            <template v-if="courseEndAt" #append>
+              <v-btn
+                variant="tonal"
+                size="small"
+                color="error"
+                @click.stop.prevent="clearOptionalDate('courseEndAt')"
+              >
+                {{ t('common.clear') }}
+              </v-btn>
+            </template>
+          </v-text-field>
         </v-card-text>
         <v-card-actions>
           <v-spacer />

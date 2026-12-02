@@ -178,9 +178,18 @@ async function confirmDelete() {
             :label="t('children.dialog.birthDateLabel')"
             variant="outlined"
             density="comfortable"
-            clearable
-            @click:clear="birthDate = ''"
-          />
+          >
+            <template v-if="birthDate" #append>
+              <v-btn
+                variant="tonal"
+                size="small"
+                color="error"
+                @click.stop.prevent="birthDate = ''"
+              >
+                {{ t('common.clear') }}
+              </v-btn>
+            </template>
+          </v-text-field>
           <v-radio-group v-model="gender" density="comfortable" inline hide-details class="mb-2">
             <template #label>
               <span class="text-body-2">{{ t('children.dialog.genderLabel') }}</span>
