@@ -323,74 +323,79 @@ async function confirmDelete() {
       {{ t('medications.description', { name: activeChild.name }) }}
     </p>
 
-    <v-list v-if="medicationsStore.medications.length" lines="two" class="mb-4">
-      <v-list-item v-for="med in medicationsStore.medications" :key="med.id" @click="openEdit(med)">
+    <v-list v-if="medicationsStore.medications.length" class="mb-4">
+      <v-list-item
+        v-for="med in medicationsStore.medications"
+        :key="med.id"
+        class="py-3"
+        @click="openEdit(med)"
+      >
         <template #prepend>
           <v-avatar color="primary" variant="tonal">
             <v-icon icon="mdi-pill" />
           </v-avatar>
         </template>
         <v-list-item-title>{{ med.name }}</v-list-item-title>
-        <v-list-item-subtitle>
+        <v-list-item-subtitle style="display: block; -webkit-line-clamp: unset">
           {{ t('medications.perSafe', { hours: med.minIntervalHours })
           }}<span v-if="med.note"> · {{ med.note }}</span>
-          <div v-if="courseLabel(med)" class="text-medium-emphasis mt-1">
-            {{ courseLabel(med) }}
-          </div>
-          <div v-if="med.reminderAt" class="d-flex align-center flex-wrap mt-1">
-            <span
-              class="d-flex align-center font-weight-medium"
-              :class="med.reminderAt > now ? 'text-primary' : 'text-warning'"
-            >
-              <v-icon
-                :icon="med.reminderAt > now ? 'mdi-bell-ring-outline' : 'mdi-bell-alert-outline'"
-                size="16"
-                class="mr-1"
-              />
-              {{
-                med.reminderAt > now
-                  ? t('reminders.activeBadge', { time: dateTimeLabel(med.reminderAt) })
-                  : t('reminders.pastBadge', { time: dateTimeLabel(med.reminderAt) })
-              }}
-            </span>
-            <v-btn
-              variant="text"
-              size="x-small"
-              color="primary"
-              class="ml-2 px-1 font-weight-medium"
-              @click.stop="openManageReminder(med)"
-            >
-              {{ t('reminders.rescheduleReminder') }}
-            </v-btn>
-            <v-btn
-              icon="mdi-bell-off-outline"
-              variant="text"
-              size="x-small"
-              color="error"
-              :aria-label="t('nextDoseCard.removeReminderAria')"
-              @click.stop="quickRemoveReminder(med)"
-            />
-          </div>
-          <div v-else class="mt-1">
-            <v-btn
-              variant="text"
-              size="x-small"
-              color="primary"
-              prepend-icon="mdi-bell-plus-outline"
-              class="px-0 font-weight-medium"
-              @click.stop="openManageReminder(med)"
-            >
-              {{ t('nextDoseCard.setReminder') }}
-            </v-btn>
-          </div>
-          <div
-            v-if="inventoryWarning(med)"
-            class="font-weight-medium mt-1"
-            :class="inventoryWarning(med)!.severity === 'error' ? 'text-error' : 'text-warning'"
-          >
-            {{ inventoryWarning(med)!.text }}
-          </div>
         </v-list-item-subtitle>
+        <div v-if="courseLabel(med)" class="text-body-2 text-medium-emphasis mt-1">
+          {{ courseLabel(med) }}
+        </div>
+        <div v-if="med.reminderAt" class="d-flex align-center flex-wrap text-body-2 mt-1">
+          <span
+            class="d-flex align-center font-weight-medium"
+            :class="med.reminderAt > now ? 'text-primary' : 'text-warning'"
+          >
+            <v-icon
+              :icon="med.reminderAt > now ? 'mdi-bell-ring-outline' : 'mdi-bell-alert-outline'"
+              size="16"
+              class="mr-1"
+            />
+            {{
+              med.reminderAt > now
+                ? t('reminders.activeBadge', { time: dateTimeLabel(med.reminderAt) })
+                : t('reminders.pastBadge', { time: dateTimeLabel(med.reminderAt) })
+            }}
+          </span>
+          <v-btn
+            variant="text"
+            size="x-small"
+            color="primary"
+            class="ml-2 px-1 font-weight-medium"
+            @click.stop="openManageReminder(med)"
+          >
+            {{ t('reminders.rescheduleReminder') }}
+          </v-btn>
+          <v-btn
+            icon="mdi-bell-off-outline"
+            variant="text"
+            size="x-small"
+            color="error"
+            :aria-label="t('nextDoseCard.removeReminderAria')"
+            @click.stop="quickRemoveReminder(med)"
+          />
+        </div>
+        <div v-else class="mt-1">
+          <v-btn
+            variant="text"
+            size="x-small"
+            color="primary"
+            prepend-icon="mdi-bell-plus-outline"
+            class="px-0 font-weight-medium"
+            @click.stop="openManageReminder(med)"
+          >
+            {{ t('nextDoseCard.setReminder') }}
+          </v-btn>
+        </div>
+        <div
+          v-if="inventoryWarning(med)"
+          class="text-body-2 font-weight-medium mt-1"
+          :class="inventoryWarning(med)!.severity === 'error' ? 'text-error' : 'text-warning'"
+        >
+          {{ inventoryWarning(med)!.text }}
+        </div>
         <template #append>
           <v-btn
             icon="mdi-delete-outline"
