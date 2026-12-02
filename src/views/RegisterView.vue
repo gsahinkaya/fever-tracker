@@ -29,6 +29,8 @@ const email = ref('')
 const phone = ref('')
 const password = ref('')
 const confirmPassword = ref('')
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 const birthDate = ref('')
 const relation = ref<FamilyRelation | null>(null)
 const inviteCode = ref('')
@@ -86,6 +88,7 @@ async function submit() {
       <v-text-field
         v-model="name"
         :label="t('auth.register.nameLabel')"
+        autocomplete="name"
         variant="outlined"
         density="comfortable"
         autofocus
@@ -102,6 +105,7 @@ async function submit() {
         v-model="email"
         :label="t('auth.register.emailLabel')"
         type="email"
+        autocomplete="email"
         variant="outlined"
         density="comfortable"
         required
@@ -110,24 +114,31 @@ async function submit() {
         v-model="phone"
         :label="t('auth.register.phoneLabel')"
         type="tel"
+        autocomplete="tel"
         variant="outlined"
         density="comfortable"
       />
       <v-text-field
         v-model="password"
         :label="t('auth.register.passwordLabel')"
-        type="password"
+        :type="showPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
         variant="outlined"
         density="comfortable"
         required
+        @click:append-inner="showPassword = !showPassword"
       />
       <v-text-field
         v-model="confirmPassword"
         :label="t('auth.register.confirmPasswordLabel')"
-        type="password"
+        :type="showConfirmPassword ? 'text' : 'password'"
+        autocomplete="new-password"
+        :append-inner-icon="showConfirmPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
         variant="outlined"
         density="comfortable"
         required
+        @click:append-inner="showConfirmPassword = !showConfirmPassword"
       />
       <v-text-field
         v-model="birthDate"

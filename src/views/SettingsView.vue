@@ -18,6 +18,7 @@ import { useChildrenStore } from '@/stores/children'
 import { useMedicationsStore } from '@/stores/medications'
 import { useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -102,8 +103,9 @@ async function saveProfile() {
   showEditProfile.value = false
 }
 
-async function clearAll() {
-  await Promise.all([
+function clearAll() {
+  showClearConfirm.value = false
+  void Promise.all([
     feverLogStore.clearAllEntries(),
     feedingLogStore.clearAllEntries(),
     growthLogStore.clearAllEntries(),
@@ -113,7 +115,6 @@ async function clearAll() {
     medicalNotesStore.clearAllEntries(),
     calendarEventsStore.clearAllEntries(),
   ])
-  showClearConfirm.value = false
 }
 
 async function logout() {
@@ -123,11 +124,13 @@ async function logout() {
 
 const showDeleteAccountDialog = ref(false)
 const deleteAccountPassword = ref('')
+const showDeletePassword = ref(false)
 const deleteAccountLoading = ref(false)
 const deleteAccountError = ref('')
 
 function openDeleteAccount() {
   deleteAccountPassword.value = ''
+  showDeletePassword.value = false
   deleteAccountError.value = ''
   showDeleteAccountDialog.value = true
 }
@@ -362,33 +365,24 @@ async function confirmDeleteAccount() {
       {{ t('settings.footer') }}
     </p>
 
-    <v-dialog v-model="showClearConfirm" max-width="360">
-      <v-card>
-        <v-card-title class="text-h6">{{ t('settings.confirmDialog.title') }}</v-card-title>
-        <v-card-text>{{ t('settings.confirmDialog.body', { name: activeChildName }) }}</v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn variant="text" @click="showClearConfirm = false">{{ t('common.cancel') }}</v-btn>
-          <v-btn color="error" variant="flat" @click="clearAll">{{ t('common.delete') }}</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <ConfirmDialog
+      v-model="showClearConfirm"
+      :title="t('settings.confirmDialog.title')"
+      :body="t('settings.confirmDialog.body', { name: activeChildName })"
+      :confirm-label="t('common.delete')"
+      confirm-color="error"
+      @confirm="clearAll"
+    />
 
-    <v-dialog :model-value="!!removeMemberTarget" max-width="360">
-      <v-card>
-        <v-card-title class="text-h6">{{ t('settings.removeMemberConfirmTitle') }}</v-card-title>
-        <v-card-text>{{
-          t('settings.removeMemberConfirmBody', { name: removeMemberTarget?.label ?? '' })
-        }}</v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn variant="text" @click="removeMemberTarget = null">{{ t('common.cancel') }}</v-btn>
-          <v-btn color="error" variant="flat" @click="confirmRemoveMember">{{
-            t('common.delete')
-          }}</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <ConfirmDialog
+      :model-value="!!removeMemberTarget"
+      @update:model-value="(v: boolean) => !v && (removeMemberTarget = null)"
+      :title="t('settings.removeMemberConfirmTitle')"
+      :body="t('settings.removeMemberConfirmBody', { name: removeMemberTarget?.label ?? '' })"
+      :confirm-label="t('common.delete')"
+      confirm-color="error"
+      @confirm="confirmRemoveMember"
+    />
 
     <v-dialog v-model="showEditProfile" max-width="360">
       <v-card>
@@ -418,21 +412,14 @@ async function confirmDeleteAccount() {
       </v-card>
     </v-dialog>
 
-    <v-dialog v-model="showEmergencyConfirm" max-width="360">
-      <v-card>
-        <v-card-title class="text-h6">{{ t('home.emergency.confirmTitle') }}</v-card-title>
-        <v-card-text>{{ t('home.emergency.confirmBody') }}</v-card-text>
-        <v-card-actions>
-          <v-spacer />
-          <v-btn variant="text" @click="showEmergencyConfirm = false">{{
-            t('common.cancel')
-          }}</v-btn>
-          <v-btn color="error" variant="flat" @click="confirmEmergency">{{
-            t('home.emergency.confirmAction')
-          }}</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <ConfirmDialog
+      v-model="showEmergencyConfirm"
+      :title="t('home.emergency.confirmTitle')"
+      :body="t('home.emergency.confirmBody')"
+      :confirm-label="t('home.emergency.confirmAction')"
+      confirm-color="error"
+      @confirm="confirmEmergency"
+    />
 
     <!-- Delete account dialog (Apple App Store Guideline 5.1.1(v) Requirement) -->
     <v-dialog v-model="showDeleteAccountDialog" max-width="420" persistent>
@@ -447,11 +434,14 @@ async function confirmDeleteAccount() {
           </p>
           <v-text-field
             v-model="deleteAccountPassword"
-            type="password"
+            :type="showDeletePassword ? 'text' : 'password'"
+            autocomplete="current-password"
+            :append-inner-icon="showDeletePassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
             :label="t('settings.deleteAccountPasswordLabel')"
             variant="outlined"
             density="comfortable"
             autofocus
+            @click:append-inner="showDeletePassword = !showDeletePassword"
             @keyup.enter="confirmDeleteAccount"
           />
           <v-alert

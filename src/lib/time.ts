@@ -1,4 +1,5 @@
 import { todayDateString } from './dateFormat'
+import { t } from '@/i18n'
 
 // The add-dialogs default their time field to this and their date field to
 // todayDateString() — used to detect the common "log it now" case (fields
@@ -28,4 +29,20 @@ export function resolveTakenAtOn(dateString: string, timeString: string): Date {
   const [year, month, day] = dateString.split('-').map(Number)
   const [hours, minutes] = timeString.split(':').map(Number)
   return new Date(year ?? 1970, (month ?? 1) - 1, day ?? 1, hours ?? 0, minutes ?? 0, 0, 0)
+}
+
+/** Formats remaining duration between two millisecond timestamps using the localized hours/minutes pattern. */
+export function formatRemainingHoursMinutes(
+  targetMs: number,
+  nowMs: number,
+  padMinutes = false,
+): string {
+  const diff = targetMs - nowMs
+  if (diff <= 0) return ''
+  const h = Math.floor(diff / 3_600_000)
+  const m = Math.floor((diff % 3_600_000) / 60_000)
+  return t('common.durationHoursMinutes', {
+    h,
+    m: padMinutes ? m.toString().padStart(2, '0') : m,
+  })
 }

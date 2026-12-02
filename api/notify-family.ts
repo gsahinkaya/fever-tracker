@@ -188,10 +188,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const { familyId, title, body, tag, link } = (req.body ?? {}) as Record<string, unknown>
-  if (typeof familyId !== 'string' || typeof title !== 'string' || typeof body !== 'string') {
-    res.status(400).json({ error: 'Eksik parametre.' })
+  if (
+    typeof familyId !== 'string' ||
+    !familyId ||
+    familyId.length > 128 ||
+    typeof title !== 'string' ||
+    !title ||
+    title.length > 200 ||
+    typeof body !== 'string' ||
+    body.length > 1000
+  ) {
+    res.status(400).json({ error: 'Eksik veya geçersiz parametre.' })
     return
   }
+
+  const safeLink =
+    typeof link === 'string' && link.startsWith('/') && !link.startsWith('//') ? link : '/'
 
   try {
     const projectId = getServiceAccount().project_id
@@ -220,8 +232,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           token,
           title,
           body,
-          typeof tag === 'string' ? tag : '',
-          typeof link === 'string' ? link : '/',
+          typeof tag === 'string' ? tag.slice(0, 128) : '',
+          safeLink,
         ),
       ),
     )

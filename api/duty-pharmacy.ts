@@ -50,7 +50,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const il = typeof req.query.il === 'string' ? req.query.il.trim() : ''
   const ilce = typeof req.query.ilce === 'string' ? req.query.ilce.trim() : ''
-  if (!il || !ilce) {
+  if (!il || !ilce || il.length > 100 || ilce.length > 100) {
     res.status(400).json({ error: 'İl ve ilçe gerekli.' })
     return
   }

@@ -98,7 +98,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const lat = Number(req.query.lat)
   const lon = Number(req.query.lon)
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
     res.status(400).json({ error: 'Konum gerekli.' })
     return
   }

@@ -11,6 +11,7 @@ const authStore = useAuthStore()
 
 const email = ref('')
 const password = ref('')
+const showPassword = ref(false)
 const loading = ref(false)
 const errorMessage = ref('')
 
@@ -68,6 +69,7 @@ async function handleResetPassword() {
         v-model="email"
         :label="t('auth.login.emailLabel')"
         type="email"
+        autocomplete="email"
         variant="outlined"
         density="comfortable"
         autofocus
@@ -76,10 +78,13 @@ async function handleResetPassword() {
       <v-text-field
         v-model="password"
         :label="t('auth.login.passwordLabel')"
-        type="password"
+        :type="showPassword ? 'text' : 'password'"
+        autocomplete="current-password"
+        :append-inner-icon="showPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
         variant="outlined"
         density="comfortable"
         required
+        @click:append-inner="showPassword = !showPassword"
       />
 
       <div class="d-flex justify-end mt-n2 mb-2">

@@ -139,6 +139,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(200).json({ answer })
   } catch (err) {
     console.error('ask-alfred request failed', err)
-    res.status(502).json({ error: 'Yanıt alınamadı, tekrar dene.' })
+    res.status(502).json({ error: messages.noAnswer })
   }
 }

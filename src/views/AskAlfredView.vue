@@ -14,6 +14,7 @@ const { t, locale } = useI18n()
 const question = ref('')
 const exchanges = ref<Exchange[]>([])
 const listEl = ref<HTMLElement | null>(null)
+const isAsking = ref(false)
 
 async function scrollToBottom() {
   await nextTick()
@@ -22,8 +23,9 @@ async function scrollToBottom() {
 
 async function ask() {
   const q = question.value.trim()
-  if (!q) return
+  if (!q || isAsking.value) return
   question.value = ''
+  isAsking.value = true
 
   // Index into the reactive array for every later mutation — holding onto
   // the plain object literal instead and mutating that directly bypasses
@@ -46,13 +48,17 @@ async function ask() {
     exchanges.value[idx]!.error = err instanceof Error ? err.message : t('askAlfred.genericError')
   } finally {
     exchanges.value[idx]!.loading = false
+    isAsking.value = false
     await scrollToBottom()
   }
 }
 </script>
 
 <template>
-  <v-container class="py-4 d-flex flex-column" style="max-width: 640px; height: calc(100vh - 64px)">
+  <v-container
+    class="py-4 d-flex flex-column"
+    style="max-width: 640px; height: calc(100dvh - 120px); min-height: 360px"
+  >
     <div class="d-flex align-center mb-4">
       <v-btn
         icon="mdi-arrow-left"
@@ -101,7 +107,13 @@ async function ask() {
         hide-details
         autofocus
       />
-      <v-btn icon="mdi-send" color="success" type="submit" :disabled="!question.trim()" />
+      <v-btn
+        icon="mdi-send"
+        color="success"
+        type="submit"
+        :disabled="!question.trim() || isAsking"
+        :loading="isAsking"
+      />
     </v-form>
 
     <p class="text-caption text-medium-emphasis text-center mt-2">

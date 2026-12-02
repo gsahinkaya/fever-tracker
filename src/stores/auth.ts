@@ -29,11 +29,9 @@ import { t } from '@/i18n'
 const INVITE_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no ambiguous chars (0/O, 1/I)
 
 function randomInviteCode(): string {
-  let code = ''
-  for (let i = 0; i < 6; i++) {
-    code += INVITE_CODE_CHARS[Math.floor(Math.random() * INVITE_CODE_CHARS.length)]
-  }
-  return code
+  const bytes = new Uint8Array(6)
+  crypto.getRandomValues(bytes)
+  return Array.from(bytes, (b) => INVITE_CODE_CHARS[b % INVITE_CODE_CHARS.length]).join('')
 }
 
 async function createFamily(ownerUid: string): Promise<string> {

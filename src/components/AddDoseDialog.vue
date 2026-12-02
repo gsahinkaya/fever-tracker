@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useFeverLogStore } from '@/stores/feverLog'
 import { useMedicationsStore } from '@/stores/medications'
 import { useNow } from '@/composables/useNow'
-import { currentTimeString, resolveTakenAtOn } from '@/lib/time'
+import { currentTimeString, formatRemainingHoursMinutes, resolveTakenAtOn } from '@/lib/time'
 import { localeTag, todayDateString } from '@/lib/dateFormat'
 
 const { t } = useI18n()
@@ -35,14 +35,9 @@ const safeAt = computed(() =>
     : null,
 )
 const isTooEarly = computed(() => !!safeAt.value && safeAt.value > now.value)
-const remainingLabel = computed(() => {
-  if (!safeAt.value) return ''
-  const diff = safeAt.value - now.value
-  if (diff <= 0) return ''
-  const h = Math.floor(diff / 3_600_000)
-  const m = Math.floor((diff % 3_600_000) / 60_000)
-  return t('common.durationHoursMinutes', { h, m })
-})
+const remainingLabel = computed(() =>
+  safeAt.value ? formatRemainingHoursMinutes(safeAt.value, now.value) : '',
+)
 
 const tooEarlyMessage = computed(() =>
   t('dialogs.addDose.tooEarly', { remaining: remainingLabel.value }),
@@ -131,7 +126,7 @@ function confirm() {
           density="comfortable"
         />
       </v-card-text>
-      <v-card-actions>
+      <v-card-actions class="flex-wrap">
         <v-btn variant="tonal" color="primary" to="/medications?add=1" @click="model = false">
           {{ t('dialogs.addDose.addMedButton') }}
         </v-btn>
@@ -152,7 +147,7 @@ function confirm() {
       <v-card-text>
         {{ t('dialogs.addDose.noMedBody') }}
       </v-card-text>
-      <v-card-actions>
+      <v-card-actions class="flex-wrap">
         <v-spacer />
         <v-btn variant="text" @click="model = false">{{ t('common.cancel') }}</v-btn>
         <v-btn color="primary" variant="flat" to="/medications?add=1" @click="model = false">{{

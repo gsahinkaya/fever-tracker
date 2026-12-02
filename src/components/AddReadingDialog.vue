@@ -5,7 +5,7 @@ import { useFeverLogStore } from '@/stores/feverLog'
 import { useMedicationsStore } from '@/stores/medications'
 import { useChildrenStore } from '@/stores/children'
 import { useNow } from '@/composables/useNow'
-import { currentTimeString, resolveTakenAtOn } from '@/lib/time'
+import { currentTimeString, formatRemainingHoursMinutes, resolveTakenAtOn } from '@/lib/time'
 import { todayDateString } from '@/lib/dateFormat'
 import { assessFeverTriage } from '@/lib/feverTriage'
 import { ageInMonths } from '@/lib/age'
@@ -35,14 +35,9 @@ const safeAt = computed(() =>
 const isTooEarly = computed(
   () => alsoGaveMedication.value && !!safeAt.value && safeAt.value > now.value,
 )
-const remainingLabel = computed(() => {
-  if (!safeAt.value) return ''
-  const diff = safeAt.value - now.value
-  if (diff <= 0) return ''
-  const h = Math.floor(diff / 3_600_000)
-  const m = Math.floor((diff % 3_600_000) / 60_000)
-  return `${h} sa ${m} dk`
-})
+const remainingLabel = computed(() =>
+  safeAt.value ? formatRemainingHoursMinutes(safeAt.value, now.value) : '',
+)
 const tooEarlyMessage = computed(() =>
   t('dialogs.addDose.tooEarly', { remaining: remainingLabel.value }),
 )
@@ -96,6 +91,8 @@ function save() {
           v-model.number="temperature"
           :label="t('dialogs.addReading.tempLabel')"
           type="number"
+          min="30"
+          max="45"
           step="0.1"
           inputmode="decimal"
           autofocus
@@ -177,7 +174,13 @@ function save() {
       <v-card-actions>
         <v-spacer />
         <v-btn variant="text" @click="model = false">{{ t('common.cancel') }}</v-btn>
-        <v-btn color="error" variant="flat" size="large" :disabled="!temperature" @click="save">{{
+        <v-btn
+          color="error"
+          variant="flat"
+          size="large"
+          :disabled="!temperature || temperature <= 0"
+          @click="save"
+        >{{
           t('common.save')
         }}</v-btn>
       </v-card-actions>

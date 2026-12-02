@@ -9,6 +9,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { Medication } from '@/types/health'
 import { useNow } from '@/composables/useNow'
 import { mediumDateTime } from '@/lib/dateFormat'
+import { formatRemainingHoursMinutes } from '@/lib/time'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import ManageReminderDialog from '@/components/ManageReminderDialog.vue'
 
@@ -47,14 +48,9 @@ const status = computed<'none' | 'ready' | 'waiting'>(() => {
   return safeAt.value <= now.value ? 'ready' : 'waiting'
 })
 
-const remainingLabel = computed(() => {
-  if (!safeAt.value) return ''
-  const diff = safeAt.value - now.value
-  if (diff <= 0) return ''
-  const h = Math.floor(diff / 3_600_000)
-  const m = Math.floor((diff % 3_600_000) / 60_000)
-  return t('common.durationHoursMinutes', { h, m: m.toString().padStart(2, '0') })
-})
+const remainingLabel = computed(() =>
+  safeAt.value ? formatRemainingHoursMinutes(safeAt.value, now.value, true) : '',
+)
 
 const lastDoseLabel = computed(() => {
   if (!last.value) return ''
