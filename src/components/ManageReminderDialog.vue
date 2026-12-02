@@ -72,16 +72,6 @@ watch(
   { immediate: true },
 )
 
-function setOffset(hours: number) {
-  reminderDateTime.value = toDatetimeLocalString(now.value + hours * 3_600_000)
-}
-
-function setSafeDose() {
-  if (safeAt.value && safeAt.value > now.value) {
-    reminderDateTime.value = toDatetimeLocalString(safeAt.value)
-  }
-}
-
 async function save() {
   if (
     !props.medication ||
@@ -172,34 +162,6 @@ async function remove() {
         <p v-else class="text-caption text-medium-emphasis mb-3">
           {{ t('reminders.noActiveReminder') }}
         </p>
-
-        <!-- Quick preset shortcuts -->
-        <div class="mb-3">
-          <div class="text-caption font-weight-medium text-medium-emphasis mb-1">
-            {{ t('reminders.quickPresets') }}
-          </div>
-          <div class="d-flex flex-wrap" style="gap: 6px">
-            <v-chip
-              v-if="safeAt && safeAt > now"
-              color="primary"
-              variant="outlined"
-              size="small"
-              prepend-icon="mdi-clock-check-outline"
-              @click="setSafeDose"
-            >
-              {{ t('reminders.nextSafeDoseTime', { time: mediumDateTime(safeAt) }) }}
-            </v-chip>
-            <v-chip
-              v-for="hours in [1, 2, 4, 6, 8]"
-              :key="hours"
-              variant="outlined"
-              size="small"
-              @click="setOffset(hours)"
-            >
-              {{ t('reminders.inHours', { hours }) }}
-            </v-chip>
-          </div>
-        </div>
 
         <v-text-field
           v-model="reminderDateTime"
